@@ -1,0 +1,7 @@
+{
+  "name": "model-router",
+  "description": "Sends each task to a cheap, mid or top model with matching effort.",
+  "version": "0.1.0",
+  "author": { "name": "Piyush Priyadarshi" },
+  "license": "MIT"
+}

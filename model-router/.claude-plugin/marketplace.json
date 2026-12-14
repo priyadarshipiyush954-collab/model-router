@@ -1,0 +1,8 @@
+{
+  "name": "piyush-model-router",
+  "description": "Model and effort routing by task difficulty",
+  "owner": { "name": "Piyush Priyadarshi" },
+  "plugins": [
+    { "name": "model-router", "source": "./", "description": "Sends each task to a cheap, mid or top model with matching effort." }
+  ]
+}

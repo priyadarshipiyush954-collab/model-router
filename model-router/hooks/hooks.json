@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "echo 'Before starting each task, use the model-router:route skill to choose the model tier.'" } ] }
+    ]
+  }
+}
