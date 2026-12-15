@@ -3,6 +3,6 @@
   "description": "Model and effort routing by task difficulty",
   "owner": { "name": "Piyush Priyadarshi" },
   "plugins": [
-    { "name": "model-router", "source": "./", "description": "Sends each task to a cheap, mid or top model with matching effort." }
+    { "name": "model-router", "source": "./plugins/claude", "description": "Sends each task to a cheap, mid or top model with matching effort." }
   ]
 }

@@ -1,0 +1,13 @@
+[project]
+name = "model-router"
+version = "0.2.0"
+description = "Run each task on a cheap, mid or top model with matching effort (Claude Code, Codex CLI, Gemini CLI)."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+
+[project.scripts]
+model-router = "router:main"
+
+[tool.setuptools]
+py-modules = ["router"]

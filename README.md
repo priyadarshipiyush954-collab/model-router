@@ -1,60 +1,69 @@
 # model-router
 
-Cheap model for small jobs, top model at maximum effort for hard ones.
+Cheap model for small jobs, top model at maximum effort for hard ones. One install per AI tool.
 
-| Tier | Claude | Codex | Gemini |
-|------|--------|-------|--------|
-| light | haiku, low | gpt-6-luna, low | flash-lite |
-| standard | sonnet, medium | gpt-6.2-sol, medium | flash |
-| heavy | opus, max | gpt-6.2-astra, max | pro |
+| Tier | Claude Code | Codex CLI | Gemini CLI |
+|------|-------------|-----------|------------|
+| light (typo, rename, lookup) | haiku, low | gpt-6-luna, low | flash-lite |
+| standard (feature, bug fix, tests) | sonnet, medium | gpt-6.2-sol, medium | flash |
+| heavy (architecture, security, hard bugs) | opus, max | gpt-6.2-astra, max | pro |
 
-## Claude Code plugin
+## Install
 
-Inside Claude Code, run:
+### Claude Code
 
     /plugin marketplace add priyadarshipiyush954-collab/model-router
     /plugin install model-router@piyush-model-router
 
-Restart the session. Claude then delegates tasks to the `light`, `standard` or `heavy` agent.
-The main chat model does not change, so set it to Sonnet (`/model sonnet`) to save tokens.
-Routing is an instruction the model follows, not a guarantee.
+Restart the session. Claude hands each task to the `light`, `standard` or `heavy` agent.
+Your main chat model stays the same, so run `/model sonnet` to save tokens.
 
-## Script for Claude Code, Codex CLI and Gemini CLI
+### Codex CLI
 
-Needs Python 3 and the tool you pick, already signed in.
+    codex plugin marketplace add priyadarshipiyush954-collab/model-router
 
-    git clone https://github.com/priyadarshipiyush954-collab/model-router.git
-    cd model-router
+Then open `/plugins` inside Codex and install **model-router**. It adds the routing skill.
+Install the three subagents it uses, once:
 
-    python router.py "fix the typo in README"
-    python router.py --tool codex "find the root cause of this deadlock"
-    python router.py --tool gemini --tier heavy "review this design"
-    python router.py --dry-run "add a logout button"
+    pipx install git+https://github.com/priyadarshipiyush954-collab/model-router.git
+    model-router --install codex
 
-The script picks the model before the run, so switching is guaranteed. It guesses the tier from
-English keywords; use `--tier` when it guesses wrong.
+Codex only starts subagents when asked, so begin with "use model-router".
 
-## Add it to every AI
+### Gemini CLI
 
-Only the plugin and the script change the model. Everywhere else, the AI can only
-**recommend** a model and you switch it yourself.
+    gemini extensions install https://github.com/priyadarshipiyush954-collab/model-router
 
-| Where you work | What to do | Switches the model? |
-|---|---|---|
-| Claude Code | Install the plugin (above) | Yes, by delegating to an agent |
-| Codex CLI | `python router.py --tool codex "task"` | Yes |
-| Gemini CLI | `python router.py --tool gemini "task"` | Yes (no effort setting) |
-| Claude app or website | Paste the prompt below into your personal instructions in Settings | No |
-| ChatGPT | Settings → Personalization → Custom instructions | No |
-| Gemini app or website | Add it to your instructions for Gemini in Settings | No |
-| Cursor | Settings → Rules → User Rules | No |
-| GitHub Copilot | Save it in `.github/copilot-instructions.md` in your project | No |
-| Other coding tools that read `AGENTS.md` | Save it in `AGENTS.md` in your project | No |
-| Any other AI chat | Send it as your first message | No |
+Restart Gemini CLI. The extension adds `light`, `standard` and `heavy` subagents and tells Gemini to use them.
 
-Menu names can change with app updates.
+### Any CLI, from the terminal
 
-### Prompt to paste
+    pipx install git+https://github.com/priyadarshipiyush954-collab/model-router.git
+
+    model-router "fix the typo in README"
+    model-router --tool codex "find the root cause of this deadlock"
+    model-router --tier heavy "review this design"
+    model-router --dry-run "add a logout button"
+    git diff | model-router -
+
+It picks the model before the run, so the switch always happens. Without `--tool` it uses the
+first of Claude, Codex, Gemini that is installed. It guesses the tier from English keywords
+and costs no tokens; use `--tier` when it guesses wrong. Without pipx, run `python router.py` from a clone.
+
+### ChatGPT, Claude app, Gemini app, Cursor, Copilot and others
+
+These apps cannot be switched by a plugin. Paste the prompt below and the AI will tell you
+which model to pick, and you switch it yourself.
+
+| Where | Paste it in |
+|---|---|
+| Claude app or website | Settings, personal instructions |
+| ChatGPT | Settings → Personalization → Custom instructions |
+| Gemini app or website | Settings, instructions for Gemini |
+| Cursor | Settings → Rules → User Rules |
+| GitHub Copilot | `.github/copilot-instructions.md` in your project |
+| Tools that read `AGENTS.md` | `AGENTS.md` in your project |
+| Any other chat | Your first message |
 
 ```text
 Before each task, rate it:
@@ -65,11 +74,29 @@ Start your reply with "Tier: <tier>". If the current model or effort does not fi
 switch to. You cannot switch it yourself, so never claim you did. If unsure, choose the higher tier.
 ```
 
+Menu names change with app updates.
+
+## How it saves tokens
+
+- The plugin adds about 140 tokens to a session. The routing skill is about 100 tokens when used.
+- Light and standard agents have turn limits, so a stuck cheap task stops early.
+- If a few sentences answer the task, the AI answers directly instead of delegating.
+
 ## Limits
 
-- Chat apps cannot be switched automatically.
-- Model names change. Edit `MODELS` in `router.py` and the files in `agents/`.
+- Routing inside Claude Code, Codex and Gemini is an instruction the model follows. Only the terminal command guarantees the switch.
+- Model names change. Edit `MODELS` in `router.py`, and the files in `plugins/claude/agents/` and `agents/`.
 - Your plan must include the models. `max` effort uses many tokens.
+
+## Update
+
+    /plugin marketplace update piyush-model-router        # Claude Code
+    gemini extensions update model-router                 # Gemini CLI
+    pipx upgrade model-router                             # terminal command
+
+## Contributing
+
+Model names change often. A pull request that updates them is welcome.
 
 ## License
 
